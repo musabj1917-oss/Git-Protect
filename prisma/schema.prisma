@@ -247,8 +247,6 @@ model ReviewJob {
   result        ReviewResultDetail?
   checkRuns     CheckRun[]
 
-  pr            PullRequest     @relation(fields: [prId], references: [id], onDelete: Cascade)
-
   @@index([prId])
   @@index([commitSha])
   @@index([idempotencyKey])
