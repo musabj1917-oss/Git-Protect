@@ -5,7 +5,7 @@ import "./globals.css";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "AI Merge Guardian",
+  title: "Git Protect",
   description: "AI-powered Pull Request review and merge-protection platform for GitHub.",
 };
 

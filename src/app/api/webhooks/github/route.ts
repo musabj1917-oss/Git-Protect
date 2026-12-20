@@ -222,7 +222,7 @@ async function handlePullRequestEvent(payload: any) {
     const checkRun = await client.rest.checks.create({
       owner,
       repo: repository.name,
-      name: "AI Merge Guardian",
+      name: "Git Protect",
       head_sha: pull_request.head.sha,
       status: "in_progress",
       started_at: new Date().toISOString(),
@@ -237,7 +237,7 @@ async function handlePullRequestEvent(payload: any) {
         commitSha: pull_request.head.sha,
         status: "in_progress",
         conclusion: null,
-        name: "AI Merge Guardian",
+        name: "Git Protect",
       },
     });
 

@@ -176,7 +176,7 @@ export async function runReview(context: ReviewContext): Promise<void> {
         status: "completed",
         conclusion,
         output: {
-          title: "AI Merge Guardian Review",
+          title: "Git Protect Review",
           summary: reviewOutput.summary,
           text: `High-risk findings: ${result.findings.filter((f) => f.isHighRisk).length}\nTotal findings: ${result.findings.length}`,
         },
@@ -255,7 +255,7 @@ async function postReviewComments({
   const highRiskFindings = result.findings.filter((f: any) => f.isHighRisk);
   const otherFindings = result.findings.filter((f: any) => !f.isHighRisk);
 
-  let body = `## 🛡️ AI Merge Guardian Review\n\n${result.summary}\n\n`;
+  let body = `## 🛡️ Git Protect Review\n\n${result.summary}\n\n`;
 
   if (highRiskFindings.length > 0) {
     body += `### ⚠️ High-Risk Findings (${highRiskFindings.length})\n`;
@@ -273,7 +273,7 @@ async function postReviewComments({
     }
   }
 
-  body += `\n---\n*Review provided by AI Merge Guardian. Findings are suggestions only; no code was modified.*`;
+  body += `\n---\n*Review provided by Git Protect. Findings are suggestions only; no code was modified.*`;
 
   try {
     await addReviewComment({ octokit, owner, repo, prNumber, body, commitSha });

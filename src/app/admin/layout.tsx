@@ -24,7 +24,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     <div className="flex h-screen overflow-hidden">
       <aside className="w-64 flex-col border-r layer-border bg-layer-card">
         <div className="p-6">
-          <span className="font-bold text-xl tracking-tight">AI Merge Guardian</span>
+          <span className="font-bold text-xl tracking-tight">Git Protect</span>
           <p className="text-xs text-layer-muted mt-1">Admin (owner only)</p>
         </div>
         <nav className="flex-1 px-4 space-y-1">

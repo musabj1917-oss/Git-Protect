@@ -29,7 +29,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     <div className="flex h-screen overflow-hidden">
       <aside className="hidden md:flex w-64 flex-col border-r layer-border bg-layer-card">
         <div className="p-6">
-          <span className="font-bold text-xl tracking-tight">AI Merge Guardian</span>
+          <span className="font-bold text-xl tracking-tight">Git Protect</span>
         </div>
         <nav className="flex-1 px-4 space-y-1">
           {navItems.map((item) => {

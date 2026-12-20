@@ -1,8 +1,8 @@
-# AI Merge Guardian - Deployment & Configuration Guide
+# Git Protect - Deployment & Configuration Guide
 
 ## Overview
 
-AI Merge Guardian is a Next.js 16 + TypeScript application designed for Vercel deployment with a PostgreSQL database.
+Git Protect is a Next.js 16 + TypeScript application designed for Vercel deployment with a PostgreSQL database.
 
 ## Required environment variables
 

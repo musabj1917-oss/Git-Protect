@@ -31,7 +31,7 @@ export default function SignInPage() {
     <div className="min-h-screen layer-bg flex items-center justify-center px-4">
       <div className="max-w-md w-full layer-card border layer-border rounded-lg p-8 shadow-sm">
         <div className="mb-8 text-center">
-          <span className="font-bold text-xl tracking-tight">AI Merge Guardian</span>
+          <span className="font-bold text-xl tracking-tight">Git Protect</span>
           <p className="text-sm text-layer-muted mt-1">Sign in to your account</p>
         </div>
 
@@ -61,7 +61,7 @@ export default function SignInPage() {
         </div>
 
         <p className="text-center text-xs text-layer-muted">
-          Google creates your AI Merge Guardian account. GitHub is a separate authorization for repository access.
+          Google creates your Git Protect account. GitHub is a separate authorization for repository access.
         </p>
 
         <div className="mt-6 text-center">

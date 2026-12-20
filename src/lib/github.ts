@@ -186,7 +186,7 @@ export async function createCheckRun({
   return octokit.rest.checks.create({
     owner,
     repo,
-    name: "AI Merge Guardian",
+    name: "Git Protect",
     head_sha: commitSha,
     status: "in_progress",
     started_at: new Date().toISOString(),
