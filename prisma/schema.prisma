@@ -349,6 +349,7 @@ model CreditTransaction {
   reference      String?
   reviewId       String?
   purchaseId     String?
+  purchase       Purchase?   @relation(fields: [purchaseId], references: [id])
   status         CreditTransactionStatus @default(COMPLETED)
   createdAt      DateTime @default(now())
 
