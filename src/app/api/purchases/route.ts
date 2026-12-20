@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 // GET purchases for the current user
 export async function GET(req: Request) {
   const { user, error, status } = await requireUser();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const purchases = await prisma.purchase.findMany({
     where: { userId: user.id },
@@ -21,7 +21,7 @@ export async function GET(req: Request) {
 // POST create a pending credit purchase
 export async function POST(req: Request) {
   const { user, error, status } = await requireUser();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const { packageId } = await req.json();
   if (!packageId) {

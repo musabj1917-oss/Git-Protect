@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { GitBranch, Plus, AlertCircle, CheckCircle, ToggleRight, ToggleLeft, Trash2 } from "lucide-react";
-import DashboardLayout from "./layout";
 
 export default function RepositoriesPage() {
   const [repos, setRepos] = useState<any[]>([]);
@@ -25,7 +24,6 @@ export default function RepositoriesPage() {
   };
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -100,10 +98,9 @@ export default function RepositoriesPage() {
         <div className="p-4 border layer-border rounded-lg bg-layer-card">
           <h3 className="font-semibold mb-3">Important: Required check configuration</h3>
           <p className="text-sm text-layer-muted">
-            Creating a GitHub check run does not automatically make it required. A repository administrator must configure branch protection or rulesets to require the <code className="font-mono text-xs">AI Merge Guardian</code> check before merging is blocked. Without this, the check reports status but does not prevent merges.
+            Creating a GitHub check run does not automatically make it required. A repository administrator must configure branch protection or rulesets to require the <code className="font-mono text-xs">Git Protect</code> check before merging is blocked. Without this, the check reports status but does not prevent merges.
           </p>
         </div>
       </div>
-    </DashboardLayout>
   );
 }

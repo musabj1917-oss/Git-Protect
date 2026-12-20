@@ -153,7 +153,7 @@ export const providerAdapters: Record<string, AIProviderAdapter> = {
 };
 
 export function getProviderAdapter(name: string): AIProviderAdapter {
-  const adapter = providerAdapters[name];
+  const adapter = providerAdapters[name.toLowerCase()];
   if (!adapter) throw new Error(`Unknown AI provider: ${name}`);
   return adapter;
 }

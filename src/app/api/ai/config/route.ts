@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 // GET current AI provider config (admin)
 export async function GET() {
   const { user, error, status } = await requireOwner();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const config = await prisma.aIProviderConfig.findFirst({ where: { isActive: true } });
   return NextResponse.json({
@@ -30,7 +30,7 @@ export async function GET() {
 // POST create/update AI provider config (admin)
 export async function POST(req: Request) {
   const { user, error, status } = await requireOwner();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const { provider, endpoint, apiKey, model, reviewBehavior, maxReviewsPerDay } = await req.json();
 

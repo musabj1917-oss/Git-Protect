@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 // Link a user's GitHub OAuth token to an installation (connect GitHub authorization)
 export async function POST(req: Request) {
   const { user, error, status } = await requireUser();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const { installationId } = await req.json();
   if (!installationId) {
@@ -56,17 +56,17 @@ export async function POST(req: Request) {
 // List connected repositories for the user
 export async function GET(req: Request) {
   const { user, error, status } = await requireUser();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const installations = await prisma.githubInstallation.findMany({
     where: { userId: user.id, isActive: true },
     include: {
-      repositories: { include: { protection: true } },
+      repositories: { include: { protection: { include: { triggers: true } } } },
     },
   });
 
-  const repos = installations.flatMap((i) =>
-    i.repositories.map((r) => ({
+  const repos = installations.flatMap((i: any) =>
+    i.repositories.map((r: any) => ({
       id: r.id,
       githubRepoId: r.githubRepoId,
       fullName: r.fullName,

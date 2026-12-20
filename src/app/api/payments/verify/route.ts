@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 // NEVER trust browser-submitted success; verification is server-side only.
 export async function POST(req: Request) {
   const { user, error, status } = await requireUser();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const { purchaseId, code, amount } = await req.json();
   if (!purchaseId || !code) {
@@ -50,7 +50,7 @@ export async function POST(req: Request) {
   });
 
   // Prevent duplicate credit grant: check if a verified attempt already exists for this purchase
-  const existingVerified = purchase.paymentAttempts.find((a) => a.verified);
+  const existingVerified = purchase.paymentAttempts.find((a: any) => a.verified);
   if (existingVerified) {
     return NextResponse.json({ error: "Payment already verified for this purchase" }, { status: 400 });
   }
@@ -99,7 +99,7 @@ export async function POST(req: Request) {
   }
 
   // Grant credits only after genuine verification, in a transaction to prevent double-grant
-  const result = await prisma.$transaction(async (tx) => {
+  const result = await prisma.$transaction(async (tx: any) => {
     // Re-check within transaction (prevent concurrent double-grant)
     const fresh = await tx.purchase.findUnique({ where: { id: purchaseId } });
     if (fresh?.status === "COMPLETED") {

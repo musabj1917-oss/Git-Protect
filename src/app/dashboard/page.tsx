@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { CreditCard, GitPullRequest, AlertCircle, CheckCircle, Database, Users } from "lucide-react";
-import DashboardLayout from "./layout";
 
 type Card = { title: string; value: string | number; delta?: string; icon: any; color: string };
 
@@ -25,11 +24,10 @@ export default function DashboardPage() {
   }, []);
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold">Overview</h2>
-          <p className="text-sm text-layer-muted">Your AI Merge Guardian activity at a glance.</p>
+          <p className="text-sm text-layer-muted">Your Git Protect activity at a glance.</p>
         </div>
 
         <div className="grid md:grid-cols-3 gap-4">
@@ -91,6 +89,5 @@ export default function DashboardPage() {
 
         {loading && <p className="text-layer-muted">Loading...</p>}
       </div>
-    </DashboardLayout>
   );
 }

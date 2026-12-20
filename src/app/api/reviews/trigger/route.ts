@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 export async function POST(req: Request) {
   const { user, error, status } = await requireUser();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const { repositoryId, prNumber, commitSha, trigger = "SYNCHRONIZE" } = await req.json();
   if (!repositoryId || !prNumber || !commitSha) {
@@ -63,7 +63,7 @@ export async function POST(req: Request) {
     repositoryId,
     commitSha,
     providerName: aiConfig.provider,
-    model: aiConfig.model,
+    model: aiConfig.model ?? undefined,
     creditCost,
   }).catch((err) => {
     console.error("Background review failed:", err);

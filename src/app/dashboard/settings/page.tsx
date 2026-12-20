@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { AlertTriangle, Bell, Check, Clock, GitMerge } from "lucide-react";
-import DashboardLayout from "./layout";
 
 const triggers = [
   { id: "OPENED", name: "Pull Request opened", icon: GitMerge, description: "Review when a new Pull Request is opened." },
@@ -31,7 +30,6 @@ export default function SettingsPage() {
   };
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div>
           <h2 className="text-xl font-semibold">Review settings</h2>
@@ -85,6 +83,5 @@ export default function SettingsPage() {
 
         {loading && <p className="text-layer-muted">Loading...</p>}
       </div>
-    </DashboardLayout>
   );
 }

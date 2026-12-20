@@ -17,7 +17,7 @@ export default function AdminOverviewPage() {
     <div className="space-y-6">
       <div>
         <h2 className="text-xl font-semibold">Platform overview</h2>
-        <p className="text-sm text-layer-muted">Owner-only administration of AI Merge Guardian.</p>
+        <p className="text-sm text-layer-muted">Owner-only administration of Git Protect.</p>
       </div>
 
       <div className="grid md:grid-cols-3 gap-4">

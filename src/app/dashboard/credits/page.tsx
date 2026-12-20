@@ -2,7 +2,6 @@
 
 import { useEffect, useState } from "react";
 import { CreditCard, Plus, History } from "lucide-react";
-import DashboardLayout from "./layout";
 
 export default function CreditsPage() {
   const [balance, setBalance] = useState(0);
@@ -36,7 +35,6 @@ export default function CreditsPage() {
   };
 
   return (
-    <DashboardLayout>
       <div className="space-y-6">
         <div className="flex items-center justify-between">
           <div>
@@ -101,6 +99,5 @@ export default function CreditsPage() {
 
         {loading && <p className="text-layer-muted">Loading...</p>}
       </div>
-    </DashboardLayout>
   );
 }

@@ -110,7 +110,7 @@ async function handleInstallationEvent(payload: any) {
         updatedAt: new Date(),
       },
       create: {
-        githubInstallationId,
+        githubInstallationId: installationId,
         githubAccountLogin: accountLogin,
         accessToken: accessToken ? encryptToken(accessToken) : "",
         accessTokenExpiresAt,
@@ -163,7 +163,7 @@ async function handlePullRequestEvent(payload: any) {
 
   if (!triggerType) return;
 
-  const trigger = repoRecord.protection.triggers.find((t) => t.type === triggerType && t.isEnabled);
+  const trigger = repoRecord.protection.triggers.find((t: any) => t.type === triggerType && t.isEnabled);
   if (!trigger) return;
 
   // Upsert PR record
@@ -177,7 +177,6 @@ async function handlePullRequestEvent(payload: any) {
       state: pull_request.state,
       draft: pull_request.draft ?? false,
       readyForReview: pull_request.ready_for_review ?? false,
-      updatedAt: new Date(),
     },
     create: {
       githubPrNumber: pull_request.number,

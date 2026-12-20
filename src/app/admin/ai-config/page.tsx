@@ -40,7 +40,7 @@ export default function AIConfigPage() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "Failed to save");
       setMessage("AI provider configuration saved.");
-      setConfig((prev) => ({ ...prev, ...form, hasApiKey: !!form.apiKey }));
+      setConfig((prev: any) => ({ ...prev, ...form, hasApiKey: !!form.apiKey }));
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Failed to save configuration");
     } finally {

@@ -16,7 +16,7 @@ export async function GET() {
 // POST create a credit package (admin)
 export async function POST(req: Request) {
   const { user, error, status } = await requireOwner();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const { name, credits, price } = await req.json();
   if (!name || !credits || !price) {

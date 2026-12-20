@@ -6,7 +6,7 @@ export const dynamic = "force-dynamic";
 
 export async function GET(req: Request) {
   const { user, error, status } = await requireUser();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const { searchParams } = new URL(req.url);
   const tab = searchParams.get("tab") ?? "history";
@@ -14,17 +14,17 @@ export async function GET(req: Request) {
   const installations = await prisma.githubInstallation.findMany({
     where: { userId: user.id },
   });
-  const installationIds = installations.map((i) => i.id);
+  const installationIds = installations.map((i: any) => i.id);
 
   const repositories = await prisma.githubRepository.findMany({
     where: { installationId: { in: installationIds } },
   });
-  const repositoryIds = repositories.map((r) => r.id);
+  const repositoryIds = repositories.map((r: any) => r.id);
 
   const pullRequests = await prisma.pullRequest.findMany({
     where: { repositoryId: { in: repositoryIds } },
   });
-  const prIds = pullRequests.map((p) => p.id);
+  const prIds = pullRequests.map((p: any) => p.id);
 
   const reviewJobs = await prisma.reviewJob.findMany({
     where: { prId: { in: prIds } },
@@ -35,7 +35,7 @@ export async function GET(req: Request) {
     take: 100,
   });
 
-  let reviews = reviewJobs.map((j) => ({
+  let reviews: any[] = reviewJobs.map((j: any) => ({
     id: j.id,
     repository: j.pullRequest.repository,
     pullRequest: j.pullRequest,
@@ -48,12 +48,12 @@ export async function GET(req: Request) {
 
   // Enrich with review result details
   const results = await prisma.reviewResultDetail.findMany({
-    where: { reviewJobId: { in: reviewJobs.map((j) => j.id) } },
+    where: { reviewJobId: { in: reviewJobs.map((j: any) => j.id) } },
     include: { findings: true },
   });
-  const resultMap = new Map(results.map((r) => [r.reviewJobId, r]));
-  reviews = reviews.map((r) => {
-    const res = resultMap.get(r.id);
+  const resultMap = new Map<string, any>(results.map((r: any) => [r.reviewJobId, r]));
+  reviews = reviews.map((r: any) => {
+    const res: any = resultMap.get(r.id);
     if (res) {
       r.highRiskFound = res.highRiskFound;
       r.creditsUsed = res.creditsUsed;
@@ -63,12 +63,12 @@ export async function GET(req: Request) {
 
   if (tab === "problems") {
     const allFindings = await prisma.reviewFinding.findMany({
-      where: { resultId: { in: results.map((r) => r.id) }, isHighRisk: true },
+      where: { resultId: { in: results.map((r: any) => r.id) }, isHighRisk: true },
       include: { result: { include: { reviewJob: { include: { pullRequest: { include: { repository: true } } } } } } },
       orderBy: { createdAt: "desc" },
       take: 100,
     });
-    return NextResponse.json({ reviews: allFindings.map((f) => ({
+    return NextResponse.json({ reviews: allFindings.map((f: any) => ({
       id: f.id,
       repository: f.result.reviewJob.pullRequest.repository,
       pullRequest: f.result.reviewJob.pullRequest,

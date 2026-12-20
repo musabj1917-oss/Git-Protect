@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 // GET credit balance for the current user
 export async function GET(req: Request) {
   const { user, error, status } = await requireUser();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const creditAccount = await prisma.creditAccount.findUnique({
     where: { userId: user.id },
@@ -28,7 +28,7 @@ export async function GET(req: Request) {
 // POST adjust credits (admin only)
 export async function POST(req: Request) {
   const { user, error, status } = await requireOwner();
-  if (error) return NextResponse.json({ error }, { status });
+  if (error || !user) return NextResponse.json({ error }, { status });
 
   const { targetUserId, amount, type, reason, reference } = await req.json();
   if (!targetUserId || !amount || !type || !reason) {

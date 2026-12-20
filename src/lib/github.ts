@@ -1,8 +1,8 @@
 import { createHmac, timingSafeEqual } from "crypto";
 import { Octokit } from "@octokit/rest";
-import { GitHubApp } from "@octokit/auth-app";
+import { createAppAuth } from "@octokit/auth-app";
 import { prisma } from "@/lib/prisma";
-import { decryptToken } from "@/lib/encryption";
+import { decryptToken, encryptToken } from "@/lib/encryption";
 
 const GITHUB_APP_ID = process.env.GITHUB_APP_ID;
 const GITHUB_CLIENT_ID = process.env.GITHUB_APP_CLIENT_ID || process.env.GITHUB_CLIENT_ID;
@@ -42,20 +42,25 @@ export function getGitHubAppAuth() {
   if (!GITHUB_APP_ID || !GITHUB_PRIVATE_KEY) {
     throw new Error("GitHub App ID and Private Key are required for App installation flow");
   }
-  return new GitHubApp({
+  return createAppAuth({
     appId: GITHUB_APP_ID,
-    privateKey: GITHUB_PRIVATE_KEY,
+    privateKey: GITHUB_PRIVATE_KEY.replace(/\\n/g, "\n"),
     clientId: GITHUB_CLIENT_ID,
     clientSecret: GITHUB_CLIENT_SECRET,
   });
 }
 
 export function getInstallationOctokit(installationId: number): Octokit {
-  const auth = getGitHubAppAuth();
-  // In a real flow we'd fetch the installation access token via the app auth.
-  // Here we return an unauthenticated Octokit for public repo reads; installation
-  // tokens are obtained via the GitHub App API in the webhook handler.
-  return new Octokit({ auth: "" });
+  return new Octokit({
+    authStrategy: createAppAuth as any,
+    auth: {
+      appId: GITHUB_APP_ID,
+      privateKey: GITHUB_PRIVATE_KEY!.replace(/\\n/g, "\n"),
+      clientId: GITHUB_CLIENT_ID,
+      clientSecret: GITHUB_CLIENT_SECRET,
+      installationId,
+    },
+  });
 }
 
 export function getUserOctokit(accessTokenEncrypted: string | null): Octokit | null {
@@ -89,7 +94,7 @@ export async function storeGitHubInstallation({
       updatedAt: new Date(),
     },
     create: {
-      githubInstallationId,
+      githubInstallationId: installationId,
       githubAccountLogin: accountLogin ?? null,
       accessToken: encryptToken(accessToken),
       accessTokenExpiresAt,
@@ -98,6 +103,7 @@ export async function storeGitHubInstallation({
     },
   });
 }
+
 
 export async function connectRepository({
   installationId,
@@ -163,12 +169,12 @@ export async function listUserRepositories(userId: string) {
     where: { userId, isActive: true },
     include: { repositories: { include: { protection: true } } },
   });
-  return installations.flatMap((i) => i.repositories);
+  return installations.flatMap((i: any) => i.repositories);
 }
 
 export async function getInstallationAccessToken(installationId: number): Promise<string> {
   const auth = getGitHubAppAuth();
-  const access = await auth.getInstallationAccessToken({ installationId });
+  const access = await auth({ type: "installation", installationId });
   return access.token;
 }
 
@@ -229,19 +235,22 @@ export async function addReviewComment({
   prNumber,
   body,
   commitSha,
+  path,
 }: {
   octokit: Octokit;
   owner: string;
   repo: string;
   prNumber: number;
   body: string;
-  commitSha?: string;
+  commitSha: string;
+  path: string;
 }) {
   return octokit.rest.pulls.createReviewComment({
     owner,
     repo,
     pull_number: prNumber,
     body,
+    path: path,
     commit_id: commitSha,
   });
 }
@@ -291,7 +300,7 @@ export async function getPullRequestDiff({
     pull_number: prNumber,
     mediaType: { format: "diff" },
   });
-  return res.data as string;
+  return res.data as unknown as string;
 }
 
 export function extractOwnerRepo(fullName: string): { owner: string; repo: string } {

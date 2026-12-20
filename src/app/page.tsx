@@ -7,7 +7,7 @@ export default function Home() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-xl tracking-tight">AI Merge Guardian</span>
+              <span className="font-bold text-xl tracking-tight">Git Protect</span>
             </div>
             <div className="hidden md:flex items-center gap-6 text-sm layer-muted">
               <Link href="#how-it-works" className="hover:text-layer-fg">How it works</Link>
@@ -39,7 +39,7 @@ export default function Home() {
         <div className="max-w-5xl mx-auto grid md:grid-cols-3 gap-8">
           <div className="p-6 border layer-border rounded-lg">
             <h3 className="font-semibold mb-2">1. Connect GitHub</h3>
-            <p className="text-sm text-layer-muted">Sign in with Google, then connect your GitHub account and install the AI Merge Guardian GitHub App on the repositories you want to protect.</p>
+            <p className="text-sm text-layer-muted">Sign in with Google, then connect your GitHub account and install the Git Protect GitHub App on the repositories you want to protect.</p>
           </div>
           <div className="p-6 border layer-border rounded-lg">
             <h3 className="font-semibold mb-2">2. Select repositories</h3>
@@ -51,7 +51,7 @@ export default function Home() {
           </div>
           <div className="p-6 border layer-border rounded-lg">
             <h3 className="font-semibold mb-2">4. Required check</h3>
-            <p className="text-sm text-layer-muted">A GitHub check run named "AI Merge Guardian" reports pass/fail per commit. High-risk findings fail the check and block merging.</p>
+            <p className="text-sm text-layer-muted">A GitHub check run named "Git Protect" reports pass/fail per commit. High-risk findings fail the check and block merging.</p>
           </div>
           <div className="p-6 border layer-border rounded-lg">
             <h3 className="font-semibold mb-2">5. Credits &amp; billing</h3>
@@ -117,8 +117,8 @@ export default function Home() {
       <section id="security" className="py-20 px-4 sm:px-6 lg:px-8 layer-card border-t layer-border">
         <div className="max-w-3xl mx-auto text-center">
           <h2 className="text-2xl font-bold mb-4">Security &amp; honesty</h2>
-          <p className="text-layer-muted mb-8">AI Merge Guardian never modifies your code and never silently marks an unreviewed commit safe. The required GitHub check must be enabled in your repository's branch protection or rulesets by a repository administrator—we cannot enforce it automatically.</p>
-          <p className="text-sm text-layer-muted max-w-lg mx-auto">AI findings are suggestions only. Repository administrators and users with sufficient GitHub permissions may still bypass checks. Configure branch protection to require the "AI Merge Guardian" check for enforcement.</p>
+          <p className="text-layer-muted mb-8">Git Protect never modifies your code and never silently marks an unreviewed commit safe. The required GitHub check must be enabled in your repository's branch protection or rulesets by a repository administrator—we cannot enforce it automatically.</p>
+          <p className="text-sm text-layer-muted max-w-lg mx-auto">AI findings are suggestions only. Repository administrators and users with sufficient GitHub permissions may still bypass checks. Configure branch protection to require the "Git Protect" check for enforcement.</p>
         </div>
       </section>
 

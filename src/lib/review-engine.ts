@@ -50,7 +50,8 @@ export async function runReview(context: ReviewContext): Promise<void> {
   if (!installationUser || !installationUser.creditAccount) {
     throw new Error("No credit account found for installation user");
   }
-  if (installationUser.creditAccount.balance < creditCost) {
+  const creditAccount = installationUser.creditAccount;
+  if (creditAccount.balance < creditCost) {
     await failJob(job.id, "Insufficient credits to start review");
     throw new Error("Insufficient credits");
   }
@@ -58,7 +59,7 @@ export async function runReview(context: ReviewContext): Promise<void> {
   // Reserve credits (pending transaction)
   await prisma.creditTransaction.create({
     data: {
-      creditAccountId: installationUser.creditAccount.id,
+      creditAccountId: creditAccount.id,
       type: "CONSUME",
       amount: -creditCost,
       reference: `review:${job.id}`,
@@ -93,13 +94,13 @@ export async function runReview(context: ReviewContext): Promise<void> {
   // Get AI provider config
   const aiConfig = await prisma.aIProviderConfig.findFirst({ where: { isActive: true } });
   const providerName = context.providerName || (aiConfig?.provider ?? "custom");
-  const model = context.model || aiConfig?.model;
-  const endpoint = aiConfig?.endpoint;
+  const model = context.model || aiConfig?.model || undefined;
+  const endpoint = aiConfig?.endpoint ?? undefined;
   const apiKeyEncrypted = aiConfig?.apiKeyEncrypted;
   let apiKey: string | undefined;
   if (apiKeyEncrypted) {
     const { decryptToken } = await import("@/lib/encryption");
-    apiKey = decryptToken(apiKeyEncrypted);
+    apiKey = decryptToken(apiKeyEncrypted) ?? undefined;
   }
 
   const adapter = getProviderAdapter(providerName);
@@ -109,18 +110,18 @@ export async function runReview(context: ReviewContext): Promise<void> {
     reviewOutput = await adapter.reviewPullRequest({
       diff,
       files,
-      repoContext: { owner, repo, defaultBranch: repository.defaultBranch },
+      repoContext: { owner, repo, defaultBranch: repository.defaultBranch ?? undefined },
       pr: {
         number: pullRequest.githubPrNumber,
         title: pullRequest.title,
         body: "",
       },
-      config: { endpoint, apiKey, model, reviewBehavior: aiConfig?.reviewBehavior },
+      config: { endpoint, apiKey, model, reviewBehavior: aiConfig?.reviewBehavior ?? undefined },
     });
   } catch (err) {
     console.error("AI review failed:", err);
     await failJob(job.id, err instanceof Error ? err.message : "AI review failed");
-    await releaseCredits(installationUser.creditAccount.id, creditCost, `review:${job.id}`);
+    await releaseCredits(creditAccount.id, creditCost, `review:${job.id}`);
     throw err;
   }
 
@@ -163,7 +164,7 @@ export async function runReview(context: ReviewContext): Promise<void> {
     orderBy: { createdAt: "desc" },
   });
 
-  const hasHighRisk = reviewOutput.highRiskFound || result.findings.some((f) => f.isHighRisk);
+  const hasHighRisk = reviewOutput.highRiskFound || result.findings.some((f: any) => f.isHighRisk);
   const conclusion = hasHighRisk ? "failure" : "success";
 
   if (checkRun?.githubCheckRunId) {
@@ -178,7 +179,7 @@ export async function runReview(context: ReviewContext): Promise<void> {
         output: {
           title: "Git Protect Review",
           summary: reviewOutput.summary,
-          text: `High-risk findings: ${result.findings.filter((f) => f.isHighRisk).length}\nTotal findings: ${result.findings.length}`,
+          text: `High-risk findings: ${result.findings.filter((f: any) => f.isHighRisk).length}\nTotal findings: ${result.findings.length}`,
         },
       });
     } catch (err) {
@@ -198,13 +199,13 @@ export async function runReview(context: ReviewContext): Promise<void> {
 
   // Finalize the credit transaction (move from PENDING to COMPLETED)
   await prisma.creditTransaction.updateMany({
-    where: { creditAccountId: installationUser.creditAccount.id, reference: `review:${job.id}`, status: "PENDING" },
+    where: { creditAccountId: creditAccount.id, reference: `review:${job.id}`, status: "PENDING" },
     data: { status: "COMPLETED" },
   });
 
   // Deduct from balance
   await prisma.creditAccount.update({
-    where: { id: installationUser.creditAccount.id },
+    where: { id: creditAccount.id },
     data: { balance: { decrement: creditCost } },
   });
 
@@ -276,7 +277,7 @@ async function postReviewComments({
   body += `\n---\n*Review provided by Git Protect. Findings are suggestions only; no code was modified.*`;
 
   try {
-    await addReviewComment({ octokit, owner, repo, prNumber, body, commitSha });
+    await addReviewComment({ octokit, owner, repo, prNumber, body, commitSha, path: "" });
   } catch (err) {
     console.error("Failed to post review comment:", err);
   }
