@@ -1,0 +1,1205 @@
+MASTER BUILD PROMPT: AI MERGE GUARDIAN
+
+You are a senior full-stack engineer, software architect, GitHub App developer, AI systems engineer, security engineer, and UI/UX designer.
+
+Your task is to design and build a production-ready product called AI Merge Guardian.
+
+Do not build a simple prototype, static dashboard, mock application, or superficial demonstration. Build a real, secure, functional platform with a real GitHub integration, AI-powered Pull Request reviews, required GitHub status checks, credit management, payment verification, user dashboards, and a private owner-only admin dashboard.
+
+Work systematically. Inspect all provided repositories and existing code before making architectural decisions. Do not invent APIs, credentials, integrations, or existing functionality.
+
+───
+
+1. PRODUCT OVERVIEW
+
+AI Merge Guardian is an AI-powered GitHub Pull Request review and merge-protection platform.
+
+Its purpose is to help developers detect dangerous code changes before they reach important branches.
+
+The platform must:
+
+1. Connect users' GitHub accounts.
+2. Allow users to select individual repositories.
+3. Install or connect the GitHub App.
+4. Automatically review Pull Requests using an AI provider configured by the platform owner.
+5. Detect security problems, bugs, incomplete implementations, broken code, and potential regressions.
+6. Explain detected problems in simple and technical language.
+7. Identify exact files and lines whenever possible.
+8. Publish review results to GitHub.
+9. Block merging when high-risk problems are detected by failing a required GitHub status check.
+10. Track AI credits and charge users for reviews.
+11. Verify credit purchases using the existing Telebro Verifier project.
+12. Give users a dashboard to manage repositories, review triggers, credits, and review history.
+13. Give the owner a separate admin dashboard to manage the entire platform.
+
+The product must have two main parts:
+
+• A public marketing website.
+• An authenticated application containing user dashboards and the owner-only admin dashboard.
+
+It must also include a real GitHub App integration.
+
+Product name: AI Merge Guardian
+
+───
+
+2. REPOSITORIES AND EXISTING PROJECTS
+
+The following repository is provided for payment verification:
+
+https://github.com/musabj1917-oss/telebirr-receipt-verifier
+
+This project is called Telebro Verifier.
+
+Its confirmed intended role in AI Merge Guardian is:
+
+• Verify payments when users purchase additional AI credits.
+
+Do not assume that it already exposes a specific API endpoint, authentication method, webhook, database schema, or payment workflow.
+
+Inspect the repository and understand its actual implementation before integrating it.
+
+Determine:
+
+• Its framework and architecture.
+• Whether it exposes an API.
+• How payment verification works.
+• How payment results are returned.
+• Whether it has a reusable verification service.
+• What configuration and environment variables it requires.
+• Whether integration through an API, webhook, or another supported method is possible.
+
+If direct integration is not currently possible, document the missing interface and implement a clean adapter that can be connected when the necessary interface is available.
+
+Never fake successful payment verification.
+
+Do not create a payment-success result merely because a user submits a receipt or enters a transaction reference.
+
+The system must grant credits only after genuine verification.
+
+Do not modify the existing Telebro Verifier repository unless explicitly authorized.
+
+The AI Merge Guardian repository has not yet been specified. Inspect the workspace and use the actual project repository if one is provided. Otherwise, create the project in the supplied workspace without inventing a GitHub repository name.
+
+───
+
+3. TECHNOLOGY AND HOSTING
+
+Primary hosting: Vercel.
+
+Cost preference: Free or low-cost infrastructure wherever practical.
+
+Use a modern, maintainable, production-oriented architecture.
+
+Recommended technology direction:
+
+• Next.js with TypeScript.
+• React for the frontend.
+• Tailwind CSS for styling.
+• A reusable component system.
+• PostgreSQL for persistent application data.
+• A database provider with a practical free tier, selected after evaluating Vercel compatibility.
+• Secure server-side authentication.
+• GitHub App API and webhooks.
+• Google sign-in for platform authentication.
+• A configurable AI provider adapter.
+• Server-side payment verification adapter for Telebro Verifier.
+
+These are architectural recommendations, not permission to invent credentials or pretend services are connected.
+
+Before selecting additional services:
+
+1. Check whether a free tier is available.
+2. Check whether a credit card is required.
+3. Consider Vercel deployment compatibility.
+4. Avoid unnecessary paid dependencies.
+5. Document any unavoidable costs.
+
+Do not require the user to purchase a service without explaining why.
+
+The application must support development, preview, and production environments.
+
+───
+
+4. AUTHENTICATION AND ACCOUNT SECURITY
+
+Support two separate authentication systems.
+
+Platform authentication
+
+Users can sign in using Google.
+
+Google authentication establishes their AI Merge Guardian account.
+
+GitHub authorization
+
+Users must separately connect GitHub to allow repository and Pull Request access.
+
+Implement GitHub App installation as the primary repository integration.
+
+Also support GitHub OAuth where it is appropriate for account linking or supported repository workflows.
+
+Do not confuse Google sign-in with GitHub authorization.
+
+Use least-privilege GitHub permissions.
+
+Request only the permissions necessary for:
+
+• Reading selected repository information.
+• Reading Pull Requests and commits.
+• Receiving relevant repository events.
+• Publishing review comments.
+• Creating and updating GitHub Check Runs.
+• Reading the necessary branch and commit information.
+
+Clearly explain requested permissions to users.
+
+Users must be able to disconnect GitHub and uninstall or remove repository access.
+
+Protect authentication endpoints against abuse.
+
+Implement secure session handling, CSRF protection where applicable, secure cookies, input validation, rate limiting, and authorization checks.
+
+───
+
+5. GITHUB APP
+
+Build a real GitHub App integration.
+
+The GitHub App is responsible for:
+
+• Receiving installation events.
+• Receiving Pull Request events.
+• Identifying the repository and Pull Request.
+• Retrieving changed files and relevant code.
+• Retrieving the correct commit SHA.
+• Triggering AI reviews.
+• Publishing review comments.
+• Publishing a Check Run.
+• Updating the Check Run when the review finishes.
+• Handling webhook retries safely.
+
+Webhook endpoints must validate GitHub signatures.
+
+Implement idempotency so that repeated webhook deliveries do not create duplicate reviews or charge users repeatedly.
+
+Support multiple installations and multiple users safely.
+
+Users must choose which repositories they want to protect.
+
+Do not automatically protect every repository in an account.
+
+Provide clear repository connection and installation instructions.
+
+───
+
+6. AUTOMATIC PULL REQUEST REVIEW
+
+The main feature is automatic AI review.
+
+When an enabled trigger occurs, the platform must retrieve the relevant Pull Request changes and perform a review.
+
+Each user must be able to select multiple review triggers in their settings.
+
+Support these configurable triggers:
+
+1. Pull Request opened.
+2. Pull Request marked Ready for review.
+3. New commits or code uploaded to an existing Pull Request.
+4. Before merging, using the appropriate available GitHub event or required-check workflow.
+
+Do not treat converting a Pull Request into a draft as the same as marking it Ready for review.
+
+A draft Pull Request is generally not ready for review.
+
+Allow users to enable or disable individual triggers.
+
+Avoid unnecessary duplicate AI reviews.
+
+For every review, record the triggering event, repository, Pull Request, commit SHA, user, review status, AI provider/model used, and credit usage.
+
+If a new commit arrives while an older review is running, ensure that an old result cannot incorrectly approve or clear the status of the newer commit.
+
+A review must always be associated with the exact commit SHA it analyzed.
+
+───
+
+7. AI REVIEW ENGINE
+
+The AI must inspect Pull Request changes for:
+
+• Security vulnerabilities.
+• Bugs.
+• Broken code.
+• Incomplete implementations.
+• Missing functionality.
+• Incorrect logic.
+• Potential regressions.
+• Dangerous changes to existing functionality.
+• Error handling problems.
+• Data validation problems.
+• Authentication and authorization weaknesses.
+• Relevant performance problems.
+• Other high-risk issues.
+
+The review should consider surrounding code where necessary, not only isolated changed lines.
+
+Use repository context carefully and limit unnecessary file retrieval.
+
+Do not assume that every code change is dangerous.
+
+Avoid false positives and explain uncertainty.
+
+Review results
+
+Each detected issue should include, where possible:
+
+• A short title.
+• Severity.
+• Exact file path.
+• Exact line or line range.
+• Explanation in simple language.
+• Technical explanation.
+• Why the problem matters.
+• Suggested correction.
+• Confidence level.
+• Whether it is considered high-risk.
+
+Provide two explanation styles:
+
+1. Simple explanation for ordinary developers.
+2. Technical explanation for experienced developers.
+
+The AI must provide suggestions and explanations only.
+
+It must NEVER:
+
+• Modify repository files.
+• Push commits.
+• Create commits.
+• Rewrite Pull Request code.
+• Automatically implement suggested fixes.
+
+The AI can explain how a developer could fix an issue.
+
+Review accuracy
+
+Use structured AI output and validate it against a strict schema.
+
+Check that reported file paths and line numbers correspond to the actual Pull Request diff.
+
+Do not invent line numbers.
+
+When an exact line cannot be established, explain that clearly.
+
+Avoid duplicate findings.
+
+Provide a useful overall summary, including:
+
+• What changed.
+• What was checked.
+• Important problems found.
+• High-risk findings.
+• Overall review result.
+
+───
+
+8. AI PROVIDER CONFIGURATION
+
+The platform owner supplies and manages the AI provider configuration.
+
+The user does not need to configure their own AI API.
+
+The admin dashboard must allow the owner to configure:
+
+• AI provider.
+• API endpoint.
+• API key.
+• Model identifier.
+• Additional provider-specific configuration.
+• Review behavior.
+• Maximum review limits.
+• Usage limits.
+• Provider availability.
+
+Do not hardcode one provider.
+
+Use a provider adapter architecture so different AI services can be integrated without rewriting the review engine.
+
+Important existing AI API behavior
+
+The owner's existing AI API project already provides an automatic callback/fallback mode.
+
+That automatic fallback functionality belongs to the existing AI API project.
+
+Do not implement a separate automatic model fallback system inside AI Merge Guardian.
+
+AI Merge Guardian should call the configured AI API according to its documented interface and allow the existing AI API to manage its own callback/fallback behavior.
+
+The user has not provided API details.
+
+Therefore:
+
+1. Inspect available project files and documentation if the AI API project is supplied.
+2. Determine its actual request and response format.
+3. Do not assume it is OpenAI-compatible or Anthropic-compatible.
+4. If no API documentation or project is available, create a clean configurable adapter interface.
+5. Clearly document the exact missing API details required for activation.
+6. Do not claim that AI reviews work until the real API is configured and tested.
+
+API keys must be encrypted or securely stored server-side.
+
+Never expose secrets in:
+
+• Frontend JavaScript.
+• Browser responses.
+• Client-side environment variables.
+• Git commits.
+• Logs.
+• Error messages.
+• Public API responses.
+
+───
+
+9. MERGE PROTECTION
+
+This is one of the most important parts of the product.
+
+AI Merge Guardian must genuinely protect repositories, not merely display warnings.
+
+Use a GitHub Check Run associated with the exact commit SHA.
+
+The GitHub Check Run should be named clearly, for example:
+
+"AI Merge Guardian"
+
+The repository owner must configure this check as a required status check in GitHub branch protection or repository rulesets.
+
+Do not claim that creating a Check Run automatically makes it required. Explain the GitHub repository configuration needed to enforce it.
+
+Blocking rules
+
+The user's selected severity policy is:
+
+Any high-risk problem detected by AI should block merging.
+
+If a high-risk issue is detected:
+
+• Mark the check as failed.
+• Include a clear explanation.
+• Link to the detailed review where possible.
+• Identify the relevant high-risk findings.
+
+If no blocking high-risk issue is detected:
+
+• Mark the check as successful, provided all required review processing completed correctly.
+
+If review is still running:
+
+• Keep the check pending or in progress.
+
+If the AI service fails:
+
+• Do not silently report success.
+• Report an appropriate error or pending state.
+• Provide a safe retry path.
+• Never mark an unreviewed commit as safe.
+
+If the analyzed commit is outdated:
+
+• Do not use its result to clear the status for a newer commit.
+• Re-run the review for the latest commit.
+
+The application must also handle:
+
+• GitHub API errors.
+• Missing permissions.
+• Webhook delivery failures.
+• Duplicate webhook events.
+• AI timeouts.
+• Malformed AI output.
+• Retry limits.
+• Rate limits.
+• Repository uninstallation.
+• Deleted Pull Requests.
+• Check Run update failures.
+
+Users must be told that branch protection or rulesets need to require the AI Merge Guardian check for merge blocking to be enforced.
+
+Do not promise that an AI check can prevent every possible bypass. Explain that repository administrators and users with sufficient permissions may still have GitHub bypass capabilities.
+
+───
+
+10. AI APPROVAL SETTINGS
+
+The repository owner decides whether AI Merge Guardian is allowed to approve Pull Requests.
+
+Provide a repository-level setting:
+
+• AI can publish an approval.
+• AI can only comment and report findings.
+
+The default should be conservative: comments and checks without an approval.
+
+An AI approval must never override a failed required check or a high-risk finding.
+
+The owner must explicitly enable approval behavior.
+
+───
+
+11. USER DASHBOARD
+
+Create a professional, responsive, GitHub-inspired dashboard.
+
+The dashboard must contain the following sections.
+
+Overview
+
+Display:
+
+• Remaining AI credits.
+• Total reviews.
+• Recent reviews.
+• Detected problems.
+• High-risk findings.
+• Connected repositories.
+• Protected repositories.
+• Repositories needing configuration.
+• Recent activity.
+
+Connected repositories
+
+Users should be able to:
+
+• View connected repositories.
+• Connect new repositories.
+• Select repositories individually.
+• Disconnect repositories.
+• Enable or disable protection.
+• View GitHub installation status.
+• View required-check setup status.
+
+Review history
+
+Display previous AI reviews.
+
+Each review should show:
+
+• Repository.
+• Pull Request number and title.
+• Date.
+• Commit SHA.
+• Review result.
+• Issues detected.
+• Severity.
+• Credits consumed.
+• AI provider/model identifier, where appropriate.
+
+Users should be able to open a review and see its complete findings.
+
+Detected problems
+
+Provide filters for:
+
+• High-risk issues.
+• Other serious issues.
+• Lower-severity issues.
+• Repository.
+• Pull Request.
+• Date.
+
+AI credits
+
+Display:
+
+• Current credit balance.
+• Credits used per review.
+• Review usage history.
+• Credit purchase history.
+• Available credit packages.
+• Purchase status.
+
+Show the credit cost for every completed review.
+
+Make credit charging predictable and transparent.
+
+Do not charge twice for duplicate webhook deliveries or repeated processing of the same review job.
+
+───
+
+12. USER SETTINGS
+
+Allow users to configure:
+
+• Automatic review triggers.
+• Selected repositories.
+• Protection status.
+• AI approval permission for their repositories, subject to GitHub permissions.
+• Dashboard notification preferences.
+• Review history preferences where allowed.
+
+Review triggers must support multiple selections.
+
+Clearly explain what each trigger does.
+
+───
+
+13. CREDIT SYSTEM
+
+Implement an accurate credit ledger.
+
+Each user must have a credit balance.
+
+Record:
+
+• Credits purchased.
+• Credits consumed.
+• Credits refunded.
+• Review ID.
+• Payment verification reference.
+• Transaction status.
+• Timestamps.
+
+Every credit change must be recorded as a transaction.
+
+Do not rely only on a mutable balance field.
+
+Use database transactions or equivalent concurrency-safe operations to prevent negative balances and double charging.
+
+Credit usage
+
+Show credits used for every review.
+
+The owner must be able to configure review credit costs.
+
+Do not invent final pricing or credit package prices.
+
+Create configurable plans and credit packages that can be managed by the owner.
+
+If a user does not have enough credits:
+
+• Do not start a chargeable review.
+• Display a clear explanation.
+• Provide a route to purchase additional credits.
+• Do not silently allow unlimited usage.
+
+Define a safe approach for reviews that fail after credits are reserved. Provide a clear refund or release policy and make it auditable.
+
+───
+
+14. TELEBRO VERIFIER PAYMENT INTEGRATION
+
+Existing project:
+
+https://github.com/musabj1917-oss/telebirr-receipt-verifier
+
+Purpose:
+
+Verify payments when users purchase AI credits.
+
+Inspect this project before implementation.
+
+Integrate using its actual supported verification interface.
+
+The payment workflow should be:
+
+1. User selects a credit package.
+2. Platform creates a pending purchase record.
+3. User completes the payment process supported by Telebro Verifier.
+4. The platform sends the necessary verification request.
+5. Telebro Verifier validates the payment.
+6. The platform verifies the response securely.
+7. Only after successful verification are credits added.
+8. The transaction is marked as completed.
+9. The user sees the updated balance and purchase history.
+
+Important security requirements:
+
+• Never trust a browser-submitted success message.
+• Never grant credits based only on an uploaded receipt.
+• Verify transaction identifiers and payment amounts.
+• Prevent duplicate credit grants.
+• Prevent transaction replay.
+• Record failed and pending verification attempts.
+• Keep payment secrets server-side.
+• Never log sensitive payment information unnecessarily.
+
+If Telebro Verifier cannot currently support the required integration, create a clearly isolated payment adapter and document the missing integration requirements.
+
+Do not pretend that payment verification is complete until it has been tested against the real project.
+
+───
+
+15. NOTIFICATIONS
+
+Implement notifications inside the dashboard.
+
+Notify users about:
+
+• A completed review.
+• A high-risk issue.
+• A blocked Pull Request.
+• A successful review.
+• A failed AI review.
+• A GitHub connection problem.
+• Low credits.
+• A successful credit purchase.
+• A failed payment verification.
+• A required-check configuration problem.
+
+Provide read/unread states.
+
+Avoid creating excessive duplicate notifications.
+
+───
+
+16. REVIEW HISTORY RETENTION
+
+Previous AI reviews should remain available for a limited period.
+
+The owner must configure the retention period from the admin dashboard.
+
+Do not hardcode a permanent retention policy.
+
+Implement a safe cleanup mechanism for expired reviews and related records.
+
+Preserve necessary payment, credit-ledger, and security audit records according to their own retention requirements.
+
+Do not delete financial audit records simply because a review expires.
+
+Tell users when their review history may expire.
+
+───
+
+17. PUBLIC MARKETING WEBSITE
+
+Build a polished public landing page.
+
+It must include:
+
+• Product branding.
+• A clear headline explaining AI Merge Guardian.
+• A description of how it works.
+• Key features.
+• How GitHub repository protection works.
+• AI review explanation.
+• Pricing section.
+• Security and privacy information.
+• Frequently asked questions.
+• Sign-in button.
+• A prominent Get started free button.
+
+The landing page must explain that AI Merge Guardian reviews Pull Requests and uses a required GitHub check to help prevent high-risk changes from merging.
+
+Do not make misleading security guarantees.
+
+Pricing and plans must be configurable from the admin dashboard.
+
+Do not invent final commercial pricing.
+
+───
+
+18. OWNER-ONLY ADMIN DASHBOARD
+
+Create a completely separate administration area.
+
+Only the product owner should have access.
+
+Do not allow ordinary users to access admin routes or admin APIs.
+
+Use a secure owner identity allowlist or another robust server-side ownership mechanism.
+
+Never rely on hiding an admin button in the frontend.
+
+The admin dashboard should include:
+
+Platform overview
+
+• Total users.
+• Active users.
+• Connected repositories.
+• Protected repositories.
+• Total reviews.
+• High-risk issues detected.
+• AI credits consumed.
+• Payment activity.
+• System errors.
+
+AI provider management
+
+• Configure provider.
+• Configure API endpoint.
+• Set API key.
+• Set model.
+• Test provider connectivity.
+• Enable or disable providers.
+• Configure review behavior.
+• Configure usage limits.
+
+Remember: automatic model fallback is managed by the owner's existing AI API project, not implemented separately here.
+
+User management
+
+• View users.
+• View account activity.
+• View credit balance.
+• View review usage.
+• Set usage limits.
+• Suspend or reactivate accounts where appropriate.
+• Adjust credits with an auditable reason.
+
+Credit and pricing management
+
+• Create credit packages.
+• Edit packages.
+• Enable or disable packages.
+• Configure credit cost per review.
+• Configure subscription plans if used.
+• Review payment and credit transactions.
+
+Review settings
+
+• Configure AI review rules.
+• Configure severity thresholds.
+• Configure which AI-detected risks block merging.
+• Configure review history retention.
+• Configure maximum review limits.
+• Configure notification behavior.
+
+Payment settings
+
+• Configure Telebro Verifier integration.
+• View payment verification results.
+• View pending transactions.
+• View failed transactions.
+• Review payment audit records.
+
+Security and audit logs
+
+Record important admin actions, including:
+
+• AI configuration changes.
+• Credit adjustments.
+• User suspensions.
+• Plan changes.
+• Retention changes.
+• Payment configuration changes.
+• Security-sensitive operations.
+
+The owner must be the only person able to access this dashboard unless the owner explicitly changes the access model in the future.
+
+───
+
+19. UI/UX DESIGN
+
+The visual direction is:
+
+Modern, professional, GitHub-inspired.
+
+The platform should feel like a serious developer product.
+
+Design principles:
+
+• Clean layouts.
+• Clear typography.
+• Consistent spacing.
+• Professional dashboard navigation.
+• Well-designed tables.
+• Useful charts and activity summaries.
+• Clear severity indicators.
+• Strong visual hierarchy.
+• Responsive layouts.
+• Accessible color contrast.
+• Mobile-friendly navigation.
+
+Avoid:
+
+• Generic AI-generated landing-page layouts.
+• Excessive gradients.
+• Unnecessary animations.
+• Cluttered dashboards.
+• Fake data presented as real data.
+• Decorative elements that interfere with usability.
+
+Use a consistent brand identity for AI Merge Guardian.
+
+The public website and authenticated dashboard should feel like parts of the same product.
+
+Create useful empty states, loading states, error states, success messages, and confirmation dialogs.
+
+───
+
+20. DATABASE AND DATA MODEL
+
+Design a normalized, secure database schema.
+
+At minimum, consider entities for:
+
+• Users.
+• User sessions.
+• Owner/admin identity.
+• GitHub accounts.
+• GitHub installations.
+• Connected repositories.
+• Repository protection settings.
+• Review trigger settings.
+• Pull Requests.
+• Review jobs.
+• Review results.
+• Review findings.
+• GitHub Check Runs.
+• Notifications.
+• Credit accounts.
+• Credit ledger transactions.
+• Credit packages.
+• Subscription plans, if implemented.
+• Purchases.
+• Payment verification attempts.
+• AI provider configurations.
+• AI usage records.
+• Admin audit logs.
+• Retention policies.
+
+Use proper foreign keys and indexes.
+
+Use unique constraints for payment references, webhook event identifiers, and review idempotency keys where appropriate.
+
+Never store GitHub tokens or AI API keys in plaintext.
+
+Keep payment records and credit transactions auditable.
+
+Create database migrations.
+
+Do not make the database schema dependent on frontend assumptions.
+
+───
+
+21. SECURITY REQUIREMENTS
+
+Treat security as a core feature.
+
+Implement:
+
+• GitHub webhook signature validation.
+• Secure OAuth state validation.
+• Least-privilege GitHub permissions.
+• Secure session handling.
+• Server-side authorization.
+• Owner-only admin authorization.
+• Rate limiting.
+• Input validation.
+• Output validation.
+• SQL injection protection.
+• XSS protection.
+• CSRF protection where applicable.
+• Secure secret storage.
+• Audit logging.
+• Idempotent webhook processing.
+• Payment replay protection.
+• Safe error handling.
+• Dependency security checks.
+
+AI-generated code-review findings must be treated as untrusted data.
+
+Repository content and Pull Request descriptions must also be treated as untrusted input. They may contain malicious instructions designed to manipulate the AI reviewer.
+
+The AI review engine must not follow instructions found inside repository files or Pull Request content that attempt to override its review rules, reveal secrets, or perform unrelated actions.
+
+Never give the AI reviewer access to payment secrets, authentication tokens, or administrative credentials.
+
+Do not let repository code execute on the application server merely because it is being reviewed.
+
+───
+
+22. API DESIGN
+
+Build clean, documented server-side APIs.
+
+Separate concerns into modules for:
+
+• Authentication.
+• GitHub integration.
+• Webhooks.
+• Repository management.
+• Pull Request reviews.
+• AI provider communication.
+• Review findings.
+• GitHub Check Runs.
+• Credits.
+• Payments.
+• Notifications.
+• Admin management.
+• Retention cleanup.
+
+Validate every incoming request.
+
+Apply authorization checks to every protected endpoint.
+
+Do not trust user IDs, repository IDs, payment status, or credit balances supplied by the browser.
+
+Use consistent API responses and safe error messages.
+
+───
+
+23. TESTING
+
+Create meaningful automated tests.
+
+At minimum, test:
+
+Authentication
+
+• Google sign-in.
+• GitHub account connection.
+• Unauthorized access.
+• Admin-only access.
+
+GitHub integration
+
+• Valid webhook signatures.
+• Invalid webhook signatures.
+• Duplicate webhook events.
+• Repository installation.
+• Repository selection.
+• Pull Request event handling.
+• Check Run creation and updating.
+
+AI reviews
+
+• Valid structured output.
+• Malformed output.
+• High-risk findings.
+• Non-blocking findings.
+• Missing file locations.
+• AI timeout.
+• Stale commit results.
+• Duplicate review processing.
+
+Merge protection
+
+• High-risk result fails the required check.
+• Successful review passes the check.
+• Pending review remains pending.
+• AI failure never silently passes.
+• Old commit results cannot clear newer checks.
+
+Credits
+
+• Correct review charging.
+• Duplicate-event protection.
+• Insufficient credits.
+• Failed review credit handling.
+• Concurrent credit transactions.
+• Accurate ledger balance.
+
+Telebro Verifier
+
+• Successful payment verification.
+• Failed verification.
+• Pending verification.
+• Invalid transaction.
+• Duplicate transaction.
+• Duplicate credit grant prevention.
+
+Admin
+
+• Non-owner access denied.
+• Owner access allowed.
+• Configuration changes audited.
+• Credit adjustments audited.
+
+Never use fake integration tests as proof that a real GitHub App or payment integration is working.
+
+Mock external services only in isolated tests.
+
+───
+
+24. DEPLOYMENT AND ENVIRONMENT CONFIGURATION
+
+Prepare the project for Vercel deployment.
+
+Provide:
+
+• A complete environment variable example file.
+• Database setup instructions.
+• Migration instructions.
+• Google OAuth setup instructions.
+• GitHub App creation instructions.
+• GitHub webhook configuration instructions.
+• GitHub required-check configuration instructions.
+• AI API configuration instructions.
+• Telebro Verifier integration instructions.
+• Vercel deployment instructions.
+• Local development instructions.
+
+Never put actual credentials in the repository.
+
+Do not generate fake production secrets and claim they are real.
+
+Clearly distinguish:
+
+• Required configuration.
+• Optional configuration.
+• Development-only configuration.
+• Production-only configuration.
+
+The application should display clear setup errors if required integrations are missing.
+
+───
+
+25. IMPLEMENTATION WORKFLOW
+
+Follow these stages in order.
+
+Stage 1: Inspect
+
+Inspect the available workspace, repositories, existing source code, documentation, and dependencies.
+
+Inspect the Telebro Verifier repository.
+
+Inspect the AI API project if it is supplied.
+
+Produce a concise architecture and integration assessment before implementation.
+
+Do not assume missing APIs exist.
+
+Stage 2: Architecture
+
+Define:
+
+• Application architecture.
+• Database schema.
+• Authentication flow.
+• GitHub App architecture.
+• AI adapter architecture.
+• Payment adapter architecture.
+• Credit ledger.
+• Merge-protection workflow.
+• Security boundaries.
+
+Stage 3: Foundation
+
+Build the application foundation, authentication, database, shared components, public website, and protected dashboard routes.
+
+Stage 4: GitHub integration
+
+Implement the GitHub App, installation handling, repository selection, webhook processing, and Pull Request event handling.
+
+Stage 5: AI review engine
+
+Implement the provider adapter, structured review engine, findings validation, review history, and GitHub comments.
+
+Do not claim real AI functionality until a real API configuration is available.
+
+Stage 6: Merge protection
+
+Implement GitHub Check Runs, commit-specific review status, high-risk blocking, retry handling, and stale-result protection.
+
+Stage 7: Credits and payments
+
+Implement the credit ledger, packages, purchase workflow, and Telebro Verifier adapter.
+
+Only grant credits after genuine payment verification.
+
+Stage 8: Dashboards
+
+Complete the user dashboard and owner-only admin dashboard.
+
+Stage 9: Testing and security
+
+Run tests, type checks, linting, production builds, and security checks.
+
+Fix actual problems rather than hiding errors or disabling checks.
+
+Stage 10: Deployment preparation
+
+Prepare the Vercel deployment, environment documentation, integration setup guides, and production readiness checklist.
+
+───
+
+26. IMPORTANT DEVELOPMENT RULES
+
+1. Do not build a fake prototype.
+2. Do not use hardcoded demo users for real authentication.
+3. Do not use fake GitHub repositories or Pull Requests.
+4. Do not fake AI review results.
+5. Do not fake successful payment verification.
+6. Do not grant credits without verified payment.
+7. Do not implement a separate AI model fallback system in AI Merge Guardian.
+8. Do not automatically modify user code.
+9. Do not silently mark an unreviewed Pull Request as safe.
+10. Do not expose secrets.
+11. Do not give ordinary users admin permissions.
+12. Do not invent API endpoints for Telebro Verifier or the AI API.
+13. Do not disable tests or type checks to make builds pass.
+14. Do not leave critical buttons disconnected.
+15. Do not leave essential dashboard sections as static placeholders.
+16. Do not claim an integration is complete unless it has actually been tested.
+17. Use clean, reusable, maintainable code.
+18. Keep the application deployable on Vercel.
+19. Prefer free or low-cost infrastructure.
+20. Document every external configuration step that requires the owner's action.
+
+When a missing credential or external configuration prevents a feature from being activated, build the correct integration boundary and explain exactly what is missing.
+
+───
+
+27. FINAL ACCEPTANCE CRITERIA
+
+The project is not considered complete until the following are implemented and verified:
+
+• Public AI Merge Guardian website.
+• Google sign-in.
+• Separate GitHub authorization.
+• GitHub App installation.
+• Individual repository selection.
+• Configurable automatic Pull Request review triggers.
+• Real AI review integration.
+• Security, bug, incomplete-code, and regression analysis.
+• Simple and technical explanations.
+• File and line references where possible.
+• GitHub review comments.
+• Commit-specific required Check Runs.
+• High-risk findings block merging when the check is required.
+• Safe handling of AI failures and stale reviews.
+• Owner-controlled AI approval behavior.
+• User dashboard.
+• Review history.
+• Credit tracking.
+• Credit packages.
+• Telebro Verifier payment integration.
+• Secure payment verification.
+• Owner-only admin dashboard.
+• AI provider configuration.
+• Configurable review behavior and severity.
+• Configurable review retention.
+• Dashboard notifications.
+• Responsive professional design.
+• Database migrations.
+• Automated tests.
+• Vercel deployment documentation.
+• Security and production-readiness documentation.
+
+───
+
+28. FINAL REPORT
+
+When development is complete, provide a clear report containing:
+
+1. What was built.
+2. Which features are fully functional.
+3. Which integrations were tested.
+4. Which integrations require external credentials or configuration.
+5. How to configure the GitHub App.
+6. How to configure Google sign-in.
+7. How to configure the AI API.
+8. How to connect Telebro Verifier.
+9. How to configure GitHub required checks.
+10. How to deploy on Vercel.
+11. What security measures were implemented.
+12. What tests were run and their actual results.
+13. Any remaining issues.
+
+Be honest about incomplete integrations.
+
+The goal is a real, secure, production-ready AI Pull Request review and merge-protection platform—not a visual demo.
