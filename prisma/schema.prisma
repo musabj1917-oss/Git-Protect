@@ -225,7 +225,7 @@ model PullRequest {
   @@index([repositoryId])
   @@index([githubPrNumber])
   @@index([headSha])
-  @@unique([repositoryId, githubPrNumber], { name: "repositoryId_githubPrNumber" })
+  @@unique([repositoryId, githubPrNumber])
 }
 
 model ReviewJob {
@@ -283,7 +283,7 @@ model ReviewFinding {
   technicalExplanation String @db.Text
   whyMatters       String   @db.Text
   suggestedCorrection String @db.Text
-  confidence       String   \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"high/medium/low\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"
+  confidence       String
   isHighRisk       Boolean  @default(false)
   isDuplicate      Boolean  @default(false)
   createdAt        DateTime @default(now())
