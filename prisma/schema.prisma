@@ -147,7 +147,7 @@ model GitHubInstallation {
   id                String   @id @default(cuid())
   githubInstallationId Int    @unique
   githubAccountLogin String?
-  accessToken       String   @db.Text // encrypted at rest
+  accessToken       String   @db.Text
   accessTokenExpiresAt DateTime?
   isActive          Boolean  @default(true)
   userId            String?
@@ -283,7 +283,7 @@ model ReviewFinding {
   technicalExplanation String @db.Text
   whyMatters       String   @db.Text
   suggestedCorrection String @db.Text
-  confidence       String   // high/medium/low
+  confidence       String   \\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"high/medium/low\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\\"
   isHighRisk       Boolean  @default(false)
   isDuplicate      Boolean  @default(false)
   createdAt        DateTime @default(now())
@@ -302,9 +302,9 @@ model CheckRun {
   reviewJobId    String?
   reviewJob      ReviewJob? @relation(fields: [reviewJobId], references: [id], onDelete: SetNull)
   commitSha      String
-  status         String   @default("queued") // queued, in_progress, completed
-  conclusion     String?  // success, failure, neutral, cancelled, timed_out, action_required
-  name           String   @default("AI Merge Guardian")
+  status         String   @default("queued")
+  conclusion     String?
+  name           String   @default("Git Protect")
   htmlUrl        String?
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
@@ -348,7 +348,7 @@ model CreditTransaction {
   creditAccount  CreditAccount          @relation(fields: [creditAccountId], references: [id], onDelete: Cascade)
   type           CreditTransactionType
   amount         Int
-  reference      String? // payment reference / review id
+  reference      String?
   reviewId       String?
   purchaseId     String?
   status         CreditTransactionStatus @default(COMPLETED)
@@ -365,7 +365,7 @@ model CreditPackage {
   id        String   @id @default(cuid())
   name      String
   credits   Int
-  price     Int // in cents / minor currency unit
+  price     Int
   isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -381,10 +381,10 @@ model Purchase {
   user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   packageId         String
   package           CreditPackage @relation(fields: [packageId], references: [id], onDelete: Cascade)
-  amount            Int // credits purchased
-  pricePaid         Int // cents
+  amount            Int
+  pricePaid         Int
   status            PurchaseStatus @default(PENDING)
-  transactionReference String? // telebirr transaction code
+  transactionReference String?
   verifiedAt        DateTime?
   createdAt         DateTime @default(now())
 
@@ -403,7 +403,7 @@ model PaymentVerificationAttempt {
   code           String
   amount         Int
   verified       Boolean  @default(false)
-  response       String? @db.Text // raw verifier response
+  response       String? @db.Text
   attemptedAt    DateTime @default(now())
 
   @@index([purchaseId])
@@ -417,9 +417,9 @@ model AIProviderConfig {
   apiKeyEncrypted String? @db.Text
   model       String?
   isActive    Boolean  @default(true)
-  reviewBehavior String? // approve|comment_only
+  reviewBehavior String?
   maxReviewsPerDay Int?
-  usageLimits   String? @db.Text // JSON
+  usageLimits   String? @db.Text
   updatedBy   String?
   updatedAt   DateTime @updatedAt
 }
@@ -446,7 +446,7 @@ model RetentionPolicy {
 
 model WebhookEvent {
   id        String   @id @default(cuid())
-  deliveryId String   @unique // X-GitHub-Delivery
+  deliveryId String   @unique
   event     String
   processed Boolean  @default(false)
   createdAt DateTime @default(now())

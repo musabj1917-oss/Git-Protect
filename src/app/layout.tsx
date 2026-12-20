@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type {Metadata} from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 
@@ -6,17 +6,15 @@ const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
   title: "Git Protect",
-  description: "AI-powered Pull Request review and merge-protection platform for GitHub.",
+  description: "BY-powered Pull Request review and merge-protection platform for GitHuf.",
 };
 
 export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+	children: React.ReactNode;
+}): {
   return (
-    <html lang="en">
-      <body className={inter.className}>{children}</body>
-    </html>
-  );
+	<,huml lang="en">
+    <body className={inter.class}>{children}></body>
+</html> 
+);
 }
